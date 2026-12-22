@@ -206,6 +206,7 @@
     <string name="parental_save_pin">Uložit PIN</string>
     <string name="parental_enter_pin">Zadejte PIN</string>
     <string name="parental_wrong_pin">Nesprávný PIN.</string>
+    <string name="parental_locked_out">Příliš mnoho pokusů. Zkuste to znovu za %1$s.</string>
     <string name="parental_unlock">Odemknout</string>
     <string name="profiles_new_heading">Název nového profilu</string>
     <string name="profiles_rename_heading">Přejmenovat profil</string>

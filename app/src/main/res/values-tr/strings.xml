@@ -206,6 +206,7 @@
     <string name="parental_save_pin">PIN\'i kaydet</string>
     <string name="parental_enter_pin">PIN girin</string>
     <string name="parental_wrong_pin">Yanlış PIN.</string>
+    <string name="parental_locked_out">Çok fazla deneme. %1$s sonra tekrar deneyin.</string>
     <string name="parental_unlock">Kilidi aç</string>
     <string name="profiles_new_heading">Yeni profil adı</string>
     <string name="profiles_rename_heading">Profili yeniden adlandır</string>

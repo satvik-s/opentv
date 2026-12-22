@@ -442,6 +442,7 @@
     <string name="parental_save_pin">Save PIN</string>
     <string name="parental_enter_pin">Enter PIN</string>
     <string name="parental_wrong_pin">Wrong PIN.</string>
+    <string name="parental_locked_out">Too many attempts. Try again in %1$s.</string>
     <string name="parental_unlock">Unlock</string>
 
     <!-- ============================ Profiles ============================ -->

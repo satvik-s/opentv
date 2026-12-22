@@ -206,6 +206,7 @@
     <string name="parental_save_pin">Tallenna PIN</string>
     <string name="parental_enter_pin">Anna PIN</string>
     <string name="parental_wrong_pin">Väärä PIN.</string>
+    <string name="parental_locked_out">Liian monta yritystä. Yritä uudelleen %1$s kuluttua.</string>
     <string name="parental_unlock">Avaa lukitus</string>
     <string name="profiles_new_heading">Uuden profiilin nimi</string>
     <string name="profiles_rename_heading">Nimeä profiili uudelleen</string>

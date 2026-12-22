@@ -16,7 +16,7 @@ Everything lives in this app's private storage on your device:
 - The channel, movie and series catalogue downloaded from your provider
 - The guide (EPG)
 - Your favourites, hidden channels and resume positions
-- A hashed parental PIN (never the PIN itself)
+- The parental PIN, as a salted, slow hash (never the PIN itself), and the count of wrong attempts behind its lock
 
 None of it is uploaded to the project. There is no account and no project server to upload it to.
 
@@ -36,6 +36,30 @@ OpenTV does not encrypt them because the key would have to live on the same devi
 the problem rather than solving it; a proper keystore-backed store is the known next step.
 What it does mean: **on a rooted device, or with physical access to an unlocked one, those
 credentials are readable.** Treat the box accordingly.
+
+### The parental PIN
+
+The PIN is never stored as typed. It is kept as a PBKDF2-HMAC-SHA256 hash of 120,000 rounds with a
+random 16-byte salt, drawn when the PIN is set, so the same four digits give a different stored value
+on every install. A PIN saved by an older version (an unsalted SHA-256) is checked once and written
+again in the new form the first time it is entered correctly.
+
+Wrong answers are limited on the device. The first two are free. The third locks the PIN for 30
+seconds, and each wrong answer after that locks it for longer: 1 minute, 5 minutes, 15 minutes, then
+1 hour each time. A right answer clears the count. The lock runs on the device's uptime clock, so
+setting the clock back does not shorten it; after a reboot the wall clock is used instead.
+
+The PIN is left out of OpenTV's own backup file, even when that file includes provider logins, and a
+restore never writes it back. Android's Auto Backup and device transfer exclude the whole app storage,
+as described above.
+
+**What this does not protect against.** A PIN has four digits, so there are only 10,000 of them. The
+hash makes each guess slow but does not stop it: one guess takes about 13 ms on one core of the
+maintainer's laptop (measured with Python's `hashlib`), so trying all 10,000 takes a couple of
+minutes, and a graphics card is far faster. Anyone who can copy the app's private storage, on a rooted device or
+from an unlocked one with the right tools, can do that offline, where the attempt limit does not
+apply. The lock stops a child at the remote. It does not stop a determined person with the device's
+files. Treat the PIN as a family lock, not a vault.
 
 ## The Google Play build
 

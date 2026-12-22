@@ -24,6 +24,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import app.opentv.ui.RemoteTextField
+import app.opentv.ui.player.PinRefusalText
+import app.opentv.ui.player.rememberPinLockoutCountdown
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,7 +53,8 @@ import app.opentv.ui.ScreenHeader
  * Hidden categories vanish from Live TV — rail, All channels, and search — until the session is
  * unlocked here. If a PIN is set, this screen is itself behind the PIN, so a child cannot simply
  * come here and unlock. The PIN is a family lock, not a vault: it's a four-digit code stored as a
- * salted hash, enough to stop casual access, not a serious attacker.
+ * salted, slow hash, with wrong guesses locked out for longer each time. That stops casual access;
+ * it does not stop someone who can copy the app's private files and guess offline.
  */
 @Composable
 fun ParentalControlsScreen(
@@ -71,6 +74,7 @@ fun ParentalControlsScreen(
         PinGate(
             onCancel = onBack,
             onSubmit = { entered -> settings.verifyPin(entered).also { if (it) authed = true } },
+            lockoutMillis = { settings.pinLockoutRemainingMillis() },
         )
         return
     }
@@ -235,24 +239,30 @@ private fun PinField(label: String, value: String, onChange: (String) -> Unit) {
 }
 
 @Composable
-private fun PinGate(onCancel: () -> Unit, onSubmit: (String) -> Boolean) {
+private fun PinGate(onCancel: () -> Unit, onSubmit: (String) -> Boolean, lockoutMillis: () -> Long) {
     var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf(false) }
+    val lockout = rememberPinLockoutCountdown(lockoutMillis)
 
     Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.parental_enter_pin), style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(16.dp))
-            PinField(stringResource(R.string.parental_pin), pin) { if (it.length <= 4) pin = it.filter(Char::isDigit) }
-            if (error) {
+            // Typing is ignored while the attempt limit runs.
+            PinField(stringResource(R.string.parental_pin), pin) {
+                if (!lockout.isLocked && it.length <= 4) pin = it.filter(Char::isDigit)
+            }
+            if (error || lockout.isLocked) {
                 Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.parental_wrong_pin), color = MaterialTheme.colorScheme.error)
+                PinRefusalText(lockout, error)
             }
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(
-                    enabled = pin.length == 4,
-                    onClick = { if (!onSubmit(pin)) { error = true; pin = "" } },
+                    enabled = pin.length == 4 && !lockout.isLocked,
+                    onClick = {
+                        if (!onSubmit(pin)) { error = true; pin = ""; lockout.refresh() }
+                    },
                 ) { Text(stringResource(R.string.parental_unlock)) }
                 OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.common_back)) }
             }

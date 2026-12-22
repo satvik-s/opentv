@@ -206,6 +206,7 @@
     <string name="parental_save_pin">Lagre PIN</string>
     <string name="parental_enter_pin">Angi PIN</string>
     <string name="parental_wrong_pin">Feil PIN.</string>
+    <string name="parental_locked_out">For mange forsøk. Prøv igjen om %1$s.</string>
     <string name="parental_unlock">Lås opp</string>
     <string name="profiles_new_heading">Navn på ny profil</string>
     <string name="profiles_rename_heading">Gi profilen nytt navn</string>

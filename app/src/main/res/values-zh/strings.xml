@@ -206,6 +206,7 @@
     <string name="parental_save_pin">保存 PIN</string>
     <string name="parental_enter_pin">输入 PIN</string>
     <string name="parental_wrong_pin">PIN 错误。</string>
+    <string name="parental_locked_out">尝试次数过多。请在 %1$s 后重试。</string>
     <string name="parental_unlock">解锁</string>
     <string name="profiles_new_heading">新个人资料名称</string>
     <string name="profiles_rename_heading">重命名个人资料</string>

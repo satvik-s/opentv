@@ -206,6 +206,7 @@
     <string name="parental_save_pin">حفظ رمز PIN</string>
     <string name="parental_enter_pin">أدخل رمز PIN</string>
     <string name="parental_wrong_pin">رمز PIN غير صحيح.</string>
+    <string name="parental_locked_out">محاولات كثيرة جدًا. حاول مرة أخرى بعد %1$s.</string>
     <string name="parental_unlock">فتح القفل</string>
     <string name="profiles_new_heading">اسم الملف الشخصي الجديد</string>
     <string name="profiles_rename_heading">إعادة تسمية الملف الشخصي</string>

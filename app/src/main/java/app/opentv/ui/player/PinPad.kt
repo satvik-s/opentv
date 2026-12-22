@@ -21,12 +21,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -41,6 +44,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import app.opentv.R
+import app.opentv.core.ParentalPin
+import kotlinx.coroutines.delay
 
 /** Length of the parental PIN: the same four digits Settings → Parental controls asks for. */
 internal const val PIN_LENGTH = 4
@@ -49,6 +54,9 @@ internal const val PIN_LENGTH = 4
  * A four-digit PIN pad (issue #126): on-screen keys for touch and the d-pad, and a remote's own
  * number keys typed straight in. The digits are shown as dots. Four digits submit by themselves;
  * [onSubmit] says whether they were right, and a wrong PIN clears the pad and says so.
+ *
+ * [lockoutMillis] reports a running attempt limit (see [ParentalPin]). While it runs the digit keys
+ * take nothing, the pad says how long is left, and [onSubmit] is not called.
  */
 @Composable
 internal fun PinPad(
@@ -57,20 +65,25 @@ internal fun PinPad(
     onSubmit: (String) -> Boolean,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
+    lockoutMillis: () -> Long = { 0L },
 ) {
     var pin by remember { mutableStateOf("") }
     var wrong by remember { mutableStateOf(false) }
+    val lockout = rememberPinLockoutCountdown(lockoutMillis)
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
 
     fun type(d: Char) {
-        if (pin.length >= PIN_LENGTH) return
+        if (lockout.isLocked || pin.length >= PIN_LENGTH) return
         wrong = false
         pin += d
         if (pin.length == PIN_LENGTH) {
             val entered = pin
             pin = ""
-            if (!onSubmit(entered)) wrong = true
+            if (!onSubmit(entered)) {
+                wrong = true
+                lockout.refresh()
+            }
         }
     }
 
@@ -109,22 +122,25 @@ internal fun PinPad(
             color = Color.White,
             style = MaterialTheme.typography.headlineSmall,
         )
-        if (wrong) {
+        if (wrong || lockout.isLocked) {
             Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.parental_wrong_pin), color = MaterialTheme.colorScheme.error)
+            PinRefusalText(lockout, wrong)
         }
         Spacer(Modifier.height(12.dp))
+        // The digit keys look spent while locked. ✕ stays live so the viewer can always back out.
+        val keypadAlpha = if (lockout.isLocked) 0.4f else 1f
         for (row in listOf("123", "456", "789")) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (c in row) {
-                    PadKey(c.toString(), if (c == '1') Modifier.focusRequester(first) else Modifier) { type(c) }
+                    val keyModifier = if (c == '1') Modifier.focusRequester(first) else Modifier
+                    PadKey(c.toString(), keyModifier.alpha(keypadAlpha)) { type(c) }
                 }
             }
             Spacer(Modifier.height(8.dp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PadKey("⌫") { pin = pin.dropLast(1); wrong = false }
-            PadKey("0") { type('0') }
+            PadKey("⌫", Modifier.alpha(keypadAlpha)) { pin = pin.dropLast(1); wrong = false }
+            PadKey("0", Modifier.alpha(keypadAlpha)) { type('0') }
             PadKey("✕") { onCancel() }
         }
     }
@@ -164,11 +180,63 @@ internal fun SetPinDialog(intro: String, onSet: (String) -> Unit, onCancel: () -
     }
 }
 
-/** Asks for the current PIN. [onSubmit] returns whether it was right. */
+/**
+ * Asks for the current PIN. [onSubmit] returns whether it was right. [lockoutMillis] reports a running
+ * attempt limit, which holds the pad shut until it ends.
+ */
 @Composable
-internal fun EnterPinDialog(title: String, subtitle: String?, onSubmit: (String) -> Boolean, onCancel: () -> Unit) {
+internal fun EnterPinDialog(
+    title: String,
+    subtitle: String?,
+    onSubmit: (String) -> Boolean,
+    onCancel: () -> Unit,
+    lockoutMillis: () -> Long = { 0L },
+) {
     Dialog(onDismissRequest = onCancel) {
-        PinPad(title = title, subtitle = subtitle, onSubmit = onSubmit, onCancel = onCancel)
+        PinPad(title = title, subtitle = subtitle, onSubmit = onSubmit, onCancel = onCancel, lockoutMillis = lockoutMillis)
+    }
+}
+
+/**
+ * The attempt limit's countdown for a PIN screen: [remainingMillis] is what is left, zero when entry is
+ * open. It is re-read once a second while it runs ([rememberPinLockoutCountdown]). Call [refresh] after a
+ * wrong answer, which may have just started one.
+ */
+@Stable
+internal class PinLockoutCountdown(private val source: () -> Long) {
+    var remainingMillis by mutableLongStateOf(source())
+        private set
+
+    val isLocked: Boolean get() = remainingMillis > 0L
+
+    fun refresh() {
+        remainingMillis = source()
+    }
+}
+
+/** A [PinLockoutCountdown] that ticks down on screen. [source] reads the lock from the settings. */
+@Composable
+internal fun rememberPinLockoutCountdown(source: () -> Long): PinLockoutCountdown {
+    val countdown = remember { PinLockoutCountdown(source) }
+    LaunchedEffect(countdown.remainingMillis) {
+        if (countdown.isLocked) {
+            delay(1_000L)
+            countdown.refresh()
+        }
+    }
+    return countdown
+}
+
+/** Says why the PIN was refused: a running lock with the time left, or a wrong PIN. Shown nothing otherwise. */
+@Composable
+internal fun PinRefusalText(countdown: PinLockoutCountdown, wrong: Boolean) {
+    when {
+        countdown.isLocked -> Text(
+            stringResource(R.string.parental_locked_out, ParentalPin.formatRemaining(countdown.remainingMillis)),
+            color = MaterialTheme.colorScheme.error,
+            textAlign = TextAlign.Center,
+        )
+        wrong -> Text(stringResource(R.string.parental_wrong_pin), color = MaterialTheme.colorScheme.error)
     }
 }
 

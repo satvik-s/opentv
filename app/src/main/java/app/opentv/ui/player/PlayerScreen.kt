@@ -910,6 +910,7 @@ fun PlayerScreen(
                         }
                     },
                     onCancel = { pinPromptVisible = false },
+                    lockoutMillis = { settings.pinLockoutRemainingMillis() },
                 )
             }
         }

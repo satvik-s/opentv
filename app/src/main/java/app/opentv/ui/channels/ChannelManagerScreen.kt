@@ -161,6 +161,7 @@ fun ChannelManagerScreen(
                 }
             },
             onCancel = { pendingUnlock = null },
+            lockoutMillis = { viewModel.pinLockoutRemainingMillis() },
         )
     }
 }

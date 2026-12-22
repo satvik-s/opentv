@@ -206,6 +206,7 @@
     <string name="parental_save_pin">PIN kód mentése</string>
     <string name="parental_enter_pin">PIN kód megadása</string>
     <string name="parental_wrong_pin">Hibás PIN kód.</string>
+    <string name="parental_locked_out">Túl sok próbálkozás. Próbálja újra %1$s múlva.</string>
     <string name="parental_unlock">Feloldás</string>
     <string name="profiles_new_heading">Új profil neve</string>
     <string name="profiles_rename_heading">Profil átnevezése</string>

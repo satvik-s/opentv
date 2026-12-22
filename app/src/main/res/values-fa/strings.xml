@@ -206,6 +206,7 @@
     <string name="parental_save_pin">ذخیره PIN</string>
     <string name="parental_enter_pin">PIN را وارد کنید</string>
     <string name="parental_wrong_pin">PIN اشتباه است.</string>
+    <string name="parental_locked_out">تلاش‌های زیادی انجام شد. %1$s دیگر دوباره امتحان کنید.</string>
     <string name="parental_unlock">باز کردن قفل</string>
     <string name="profiles_new_heading">نام پروفایل جدید</string>
     <string name="profiles_rename_heading">تغییر نام پروفایل</string>

@@ -206,6 +206,7 @@
     <string name="parental_save_pin">Simpan PIN</string>
     <string name="parental_enter_pin">Masukkan PIN</string>
     <string name="parental_wrong_pin">PIN salah.</string>
+    <string name="parental_locked_out">Terlalu banyak percobaan. Coba lagi dalam %1$s.</string>
     <string name="parental_unlock">Buka kunci</string>
     <string name="profiles_new_heading">Nama profil baru</string>
     <string name="profiles_rename_heading">Ganti nama profil</string>

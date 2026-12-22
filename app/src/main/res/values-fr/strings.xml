@@ -206,6 +206,7 @@
     <string name="parental_save_pin">Enregistrer le PIN</string>
     <string name="parental_enter_pin">Saisir le PIN</string>
     <string name="parental_wrong_pin">PIN incorrect.</string>
+    <string name="parental_locked_out">Trop de tentatives. Réessayez dans %1$s.</string>
     <string name="parental_unlock">Déverrouiller</string>
     <string name="profiles_new_heading">Nom du nouveau profil</string>
     <string name="profiles_rename_heading">Renommer le profil</string>

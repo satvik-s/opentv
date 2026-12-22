@@ -7,6 +7,7 @@ package app.opentv.core
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.SystemClock
 import app.opentv.data.model.Channel
 import app.opentv.data.model.StreamKind
 import app.opentv.data.model.StremioAddon
@@ -264,7 +265,7 @@ class AppSettings private constructor(context: Context) {
 
     // ---- Parental controls -------------------------------------------------------------------
 
-    /** Whether a parental PIN is set. The PIN itself is only ever stored as a salted hash. */
+    /** Whether a parental PIN is set. The PIN itself is only ever stored as a salted, slow hash ([ParentalPin]). */
     private val _pinIsSet = MutableStateFlow(prefs.getString(KEY_PIN_HASH, null) != null)
     val pinIsSet: StateFlow<Boolean> = _pinIsSet.asStateFlow()
 
@@ -281,20 +282,51 @@ class AppSettings private constructor(context: Context) {
     val hiddenUnlocked: StateFlow<Boolean> = _hiddenUnlocked.asStateFlow()
 
     fun setPin(pin: String) {
-        prefs.edit().putString(KEY_PIN_HASH, hashPin(pin)).apply()
+        prefs.edit().putString(KEY_PIN_HASH, ParentalPin.hash(pin)).remove(KEY_PIN_LOCKOUT).apply()
         _pinIsSet.value = true
     }
 
     fun clearPin() {
-        prefs.edit().remove(KEY_PIN_HASH).apply()
+        prefs.edit().remove(KEY_PIN_HASH).remove(KEY_PIN_LOCKOUT).apply()
         _pinIsSet.value = false
         _hiddenUnlocked.value = true
     }
 
+    /**
+     * Whether [pin] is the parental PIN. With no PIN set every entry passes, as it always has.
+     *
+     * While an attempt-limit lock runs this returns false without looking at [pin]; the screen reads
+     * [pinLockoutRemainingMillis] to say so. A wrong answer counts toward the next lock and a right one
+     * clears the count. A hash from before the salted format is accepted once and stored again in it.
+     * The lock state is written with [android.content.SharedPreferences.Editor.commit], so a wrong
+     * answer is on disk before the next attempt can be made.
+     */
+    @Synchronized
     fun verifyPin(pin: String): Boolean {
         val stored = prefs.getString(KEY_PIN_HASH, null) ?: return true
-        return stored == hashPin(pin)
+        val lockout = readPinLockout()
+        val elapsedNow = SystemClock.elapsedRealtime()
+        val wallNow = System.currentTimeMillis()
+        if (ParentalPin.remainingMillis(lockout, elapsedNow, wallNow) > 0L) return false
+
+        val legacy = ParentalPin.isLegacy(stored)
+        val right = if (legacy) ParentalPin.matchesLegacy(pin, stored) else ParentalPin.matches(pin, stored)
+        val edit = prefs.edit()
+        if (right) {
+            edit.remove(KEY_PIN_LOCKOUT)
+            if (legacy) edit.putString(KEY_PIN_HASH, ParentalPin.hash(pin))
+        } else {
+            edit.putString(KEY_PIN_LOCKOUT, ParentalPin.encodeLockout(ParentalPin.afterFailure(lockout, elapsedNow, wallNow)))
+        }
+        edit.commit()
+        return right
     }
+
+    /** Milliseconds until a wrong PIN may be tried again, after too many wrong answers in a row. Zero when entry is open. */
+    fun pinLockoutRemainingMillis(): Long =
+        ParentalPin.remainingMillis(readPinLockout(), SystemClock.elapsedRealtime(), System.currentTimeMillis())
+
+    private fun readPinLockout(): PinLockout = ParentalPin.decodeLockout(prefs.getString(KEY_PIN_LOCKOUT, null))
 
     fun setHiddenCategories(keys: Set<String>) {
         prefs.edit().putStringSet(KEY_HIDDEN_CATS, keys).apply()
@@ -501,12 +533,6 @@ class AppSettings private constructor(context: Context) {
             StreamKind.MOVIE -> setUserHiddenMovieCategories(_userHiddenMovieCategories.value + keys)
             StreamKind.SERIES -> setUserHiddenSeriesCategories(_userHiddenSeriesCategories.value + keys)
         }
-    }
-
-    private fun hashPin(pin: String): String {
-        val digest = java.security.MessageDigest.getInstance("SHA-256")
-        val bytes = digest.digest("opentv-pin::$pin".toByteArray())
-        return bytes.joinToString("") { "%02x".format(it) }
     }
 
     fun setThemeMode(mode: ThemeMode) {
@@ -1197,6 +1223,8 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_GUIDE_INDICATORS = "guide_indicators"
         private const val KEY_PREVIEW_MODE = "guide_preview_mode"
         private const val KEY_PIN_HASH = "parental_pin_hash"
+        /** The wrong-answer count and any running lock, as a [PinLockout]. */
+        private const val KEY_PIN_LOCKOUT = "parental_pin_lockout"
         private const val KEY_HIDDEN_CATS = "hidden_categories"
         private const val KEY_OFF_CATS = "off_categories"
         private const val KEY_LOCKED_CHANNELS = "locked_channels"
@@ -1277,13 +1305,17 @@ class AppSettings private constructor(context: Context) {
             KEY_FAVOURITE_ORDER, KEY_EPG_SUGGESTION, KEY_UI_SCALE, KEY_OPTIMISE_CATS,
             // TV or phone is a fact about the device: a phone's backup must not turn a TV box into a phone.
             KEY_APP_MODE,
+            // The parental PIN and its attempt limit never leave the device, even in a backup that carries
+            // credentials. A backup could be attacked offline, and a restore must not replace the PIN or
+            // reset a running lock.
+            KEY_PIN_HASH, KEY_PIN_LOCKOUT,
         )
 
         /** Prefix-matched device-only keys (one entry per provider). */
         val DEVICE_ONLY_PREFIXES: Set<String> = setOf("$KEY_VOD_SYNCED_AT:")
 
         /** Keys that are secrets: carried only when the viewer asks for credentials in the file. */
-        val SECRET_KEYS: Set<String> = setOf(KEY_SMB_PASS, KEY_TMDB_KEY, KEY_PIN_HASH)
+        val SECRET_KEYS: Set<String> = setOf(KEY_SMB_PASS, KEY_TMDB_KEY)
 
         /** String-set keys whose entries begin `sourceId|`, which a restore has to renumber. */
         val SOURCE_SCOPED_SET_KEYS: Set<String> = setOf(KEY_OFF_CATS, KEY_LOCKED_CHANNELS)

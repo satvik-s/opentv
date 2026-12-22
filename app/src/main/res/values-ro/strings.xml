@@ -206,6 +206,7 @@
     <string name="parental_save_pin">Salvează PIN-ul</string>
     <string name="parental_enter_pin">Introdu PIN-ul</string>
     <string name="parental_wrong_pin">PIN greșit.</string>
+    <string name="parental_locked_out">Prea multe încercări. Încearcă din nou peste %1$s.</string>
     <string name="parental_unlock">Deblochează</string>
     <string name="profiles_new_heading">Nume profil nou</string>
     <string name="profiles_rename_heading">Redenumește profilul</string>

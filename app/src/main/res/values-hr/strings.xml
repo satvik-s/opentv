@@ -206,6 +206,7 @@
     <string name="parental_save_pin">Spremi PIN</string>
     <string name="parental_enter_pin">Unesite PIN</string>
     <string name="parental_wrong_pin">Pogrešan PIN.</string>
+    <string name="parental_locked_out">Previše pokušaja. Pokušajte ponovno za %1$s.</string>
     <string name="parental_unlock">Otključaj</string>
     <string name="profiles_new_heading">Naziv novog profila</string>
     <string name="profiles_rename_heading">Preimenuj profil</string>

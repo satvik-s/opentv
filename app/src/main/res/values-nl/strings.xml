@@ -206,6 +206,7 @@
     <string name="parental_save_pin">PIN opslaan</string>
     <string name="parental_enter_pin">PIN invoeren</string>
     <string name="parental_wrong_pin">Onjuiste PIN.</string>
+    <string name="parental_locked_out">Te veel pogingen. Probeer het over %1$s opnieuw.</string>
     <string name="parental_unlock">Ontgrendelen</string>
     <string name="profiles_new_heading">Naam van nieuw profiel</string>
     <string name="profiles_rename_heading">Profiel hernoemen</string>

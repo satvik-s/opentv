@@ -206,6 +206,7 @@
     <string name="parental_save_pin">Gem PIN</string>
     <string name="parental_enter_pin">Angiv PIN</string>
     <string name="parental_wrong_pin">Forkert PIN.</string>
+    <string name="parental_locked_out">For mange forsøg. Prøv igen om %1$s.</string>
     <string name="parental_unlock">Lås op</string>
     <string name="profiles_new_heading">Nyt profilnavn</string>
     <string name="profiles_rename_heading">Omdøb profil</string>

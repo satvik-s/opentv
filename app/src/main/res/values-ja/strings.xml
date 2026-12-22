@@ -206,6 +206,7 @@
     <string name="parental_save_pin">PINを保存</string>
     <string name="parental_enter_pin">PINを入力</string>
     <string name="parental_wrong_pin">PINが違います。</string>
+    <string name="parental_locked_out">試行回数が多すぎます。%1$s後にもう一度お試しください。</string>
     <string name="parental_unlock">ロック解除</string>
     <string name="profiles_new_heading">新しいプロフィール名</string>
     <string name="profiles_rename_heading">プロフィール名を変更</string>

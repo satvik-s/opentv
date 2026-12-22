@@ -206,6 +206,7 @@
     <string name="parental_save_pin">PIN speichern</string>
     <string name="parental_enter_pin">PIN eingeben</string>
     <string name="parental_wrong_pin">Falsche PIN.</string>
+    <string name="parental_locked_out">Zu viele Versuche. Versuche es in %1$s erneut.</string>
     <string name="parental_unlock">Entsperren</string>
     <string name="profiles_new_heading">Neuer Profilname</string>
     <string name="profiles_rename_heading">Profil umbenennen</string>

@@ -206,6 +206,7 @@
     <string name="parental_save_pin">Lưu PIN</string>
     <string name="parental_enter_pin">Nhập PIN</string>
     <string name="parental_wrong_pin">Sai PIN.</string>
+    <string name="parental_locked_out">Quá nhiều lần thử. Hãy thử lại sau %1$s.</string>
     <string name="parental_unlock">Mở khóa</string>
     <string name="profiles_new_heading">Tên hồ sơ mới</string>
     <string name="profiles_rename_heading">Đổi tên hồ sơ</string>

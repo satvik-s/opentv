@@ -340,6 +340,7 @@ class ChannelsViewModel(app: Application) : AndroidViewModel(app) {
     val lockedChannels: StateFlow<Set<String>> = settings.lockedChannels
     val pinIsSet: StateFlow<Boolean> = settings.pinIsSet
     fun verifyPin(pin: String): Boolean = settings.verifyPin(pin)
+    fun pinLockoutRemainingMillis(): Long = settings.pinLockoutRemainingMillis()
     fun setPin(pin: String) = settings.setPin(pin)
 
     /** Switch a whole (logical) category off — its channels vanish from the guide — or back on. */

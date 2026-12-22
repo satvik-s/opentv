@@ -206,6 +206,7 @@
     <string name="parental_save_pin">Сохранить PIN-код</string>
     <string name="parental_enter_pin">Введите PIN-код</string>
     <string name="parental_wrong_pin">Неверный PIN-код.</string>
+    <string name="parental_locked_out">Слишком много попыток. Повторите через %1$s.</string>
     <string name="parental_unlock">Разблокировать</string>
     <string name="profiles_new_heading">Имя нового профиля</string>
     <string name="profiles_rename_heading">Переименовать профиль</string>

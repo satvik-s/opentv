@@ -206,6 +206,7 @@
     <string name="parental_save_pin">บันทึก PIN</string>
     <string name="parental_enter_pin">ป้อน PIN</string>
     <string name="parental_wrong_pin">PIN ไม่ถูกต้อง</string>
+    <string name="parental_locked_out">พยายามมากเกินไป ลองอีกครั้งใน %1$s</string>
     <string name="parental_unlock">ปลดล็อก</string>
     <string name="profiles_new_heading">ชื่อโปรไฟล์ใหม่</string>
     <string name="profiles_rename_heading">เปลี่ยนชื่อโปรไฟล์</string>

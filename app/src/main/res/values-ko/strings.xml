@@ -206,6 +206,7 @@
     <string name="parental_save_pin">PIN 저장</string>
     <string name="parental_enter_pin">PIN 입력</string>
     <string name="parental_wrong_pin">PIN이 틀렸습니다.</string>
+    <string name="parental_locked_out">시도 횟수를 초과했습니다. %1$s 후에 다시 시도하세요.</string>
     <string name="parental_unlock">잠금 해제</string>
     <string name="profiles_new_heading">새 프로필 이름</string>
     <string name="profiles_rename_heading">프로필 이름 변경</string>

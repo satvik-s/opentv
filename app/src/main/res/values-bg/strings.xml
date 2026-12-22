@@ -206,6 +206,7 @@
     <string name="parental_save_pin">Запазване на PIN</string>
     <string name="parental_enter_pin">Въведете PIN</string>
     <string name="parental_wrong_pin">Грешен PIN.</string>
+    <string name="parental_locked_out">Твърде много опити. Опитайте отново след %1$s.</string>
     <string name="parental_unlock">Отключване</string>
     <string name="profiles_new_heading">Име на нов профил</string>
     <string name="profiles_rename_heading">Преименуване на профил</string>

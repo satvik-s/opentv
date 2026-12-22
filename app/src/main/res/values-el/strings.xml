@@ -206,6 +206,7 @@
     <string name="parental_save_pin">Αποθήκευση PIN</string>
     <string name="parental_enter_pin">Εισαγωγή PIN</string>
     <string name="parental_wrong_pin">Λανθασμένο PIN.</string>
+    <string name="parental_locked_out">Πάρα πολλές προσπάθειες. Δοκιμάστε ξανά σε %1$s.</string>
     <string name="parental_unlock">Ξεκλείδωμα</string>
     <string name="profiles_new_heading">Όνομα νέου προφίλ</string>
     <string name="profiles_rename_heading">Μετονομασία προφίλ</string>

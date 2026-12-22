@@ -44,7 +44,8 @@ import kotlinx.serialization.json.longOrNull
  *   public one, without), used only when that playlist can't be downloaded on the restoring device.
  *
  * Never in it: anything describing this box rather than the viewer (a storage grant, a sync
- * identity, the last channel's local id), the guide itself (re-downloaded), and recordings (files).
+ * identity, the last channel's local id), the parental PIN (its hash, and the wrong-attempt lock
+ * beside it, not even when logins are included), the guide itself (re-downloaded), and recordings (files).
  *
  * The format is versioned; a reader ignores fields it does not know, so a newer file still opens
  * on an older app as far as it can.
